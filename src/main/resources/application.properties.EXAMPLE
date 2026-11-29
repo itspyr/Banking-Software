@@ -1,0 +1,10 @@
+# Copy this file to application.properties and fill in your values
+
+# Shouldn't need to change. Make sure your database is named banking_app
+db.url=jdbc:postgresql://localhost:5432/banking_app
+
+# Most likely postgres
+db.user=postgres
+
+# Your Postgres password
+db.password=CHANGE_ME
