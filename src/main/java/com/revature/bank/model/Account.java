@@ -44,4 +44,10 @@ public class Account {
     public int getCustomerId() {
         return customerId;
     }
+
+    @Override
+    public String toString() {
+        return "Account #" + accountNumber + " | " + accountType + " | Balance: $" + accountBalance + " | " + status;
+    }
+
 }
