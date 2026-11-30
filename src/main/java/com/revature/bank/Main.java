@@ -30,12 +30,6 @@ public class Main {
         } catch (SQLException e) {
             System.out.println("Failed to connect. " + e.getMessage());
         }
-        InputReader in = new InputReader(new Scanner(System.in));
-        var db = ConnectionFactory.getMongoDatabase();
-        NoteService notes = new NoteService(new MongoAccountNoteDao(db), new MongoActivityLogDao(db));
-        Employee dana = new Employee(1, "Dana", "Reyes", "dana.reyes@bank.com", "");
 
-        new NotesMenu(notes, in).show(dana);
-        ConnectionFactory.closeMongo();
     }
 }
