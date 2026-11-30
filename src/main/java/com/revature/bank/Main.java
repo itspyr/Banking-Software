@@ -27,9 +27,6 @@ public class Main {
         } catch (SQLException e) {
             System.out.println("Failed to connect. " + e.getMessage());
         }
-        InputReader in = new InputReader(new Scanner(System.in));
-        int choice = in.readInt("Pick 1-3: ", 1, 3);
-        BigDecimal amt = in.readMoney("Amount: ");
-        System.out.println("Got " + choice + " and $" + amt);
+
     }
 }
