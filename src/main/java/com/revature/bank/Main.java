@@ -20,14 +20,5 @@ public class Main {
         } catch (SQLException e) {
             System.out.println("Failed to connect. " + e.getMessage());
         }
-        MongoDatabase mongo = ConnectionFactory.getMongoDatabase();
-        mongo.runCommand(new Document("ping", 1));
-        System.out.println("Mongo connected!");
-        ConnectionFactory.closeMongo();
-        AccountNoteDao dao = new MongoAccountNoteDao(ConnectionFactory.getMongoDatabase());
-        dao.create(new AccountNote(1, 1, "Test note", List.of("general"), null));
-        System.out.println(dao.findByAccountId(1));
-        ConnectionFactory.closeMongo();
     }
-
 }

@@ -4,10 +4,12 @@ import com.mongodb.client.FindIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.Sorts;
 import com.revature.bank.dao.AccountNoteDao;
 import com.revature.bank.model.AccountNote;
 import org.bson.Document;
+import org.bson.conversions.Bson;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -21,6 +23,8 @@ public class MongoAccountNoteDao implements AccountNoteDao {
 
     public MongoAccountNoteDao(MongoDatabase db) {
         this.notes = db.getCollection("account_notes");
+        notes.createIndex(Indexes.compoundIndex(Indexes.ascending("accountId"), Indexes.descending("createdAt")));
+        notes.createIndex(Indexes.ascending("tags"));
     }
 
     @Override
@@ -36,20 +40,30 @@ public class MongoAccountNoteDao implements AccountNoteDao {
         return toList(notes.find(Filters.eq("accountId", accountId))
                 .sort(Sorts.descending("createdAt")));
     }
-
     @Override
     public List<AccountNote> findByAccountIdAndTags(int accountId, List<String> tags, boolean matchAll) {
-        throw new UnsupportedOperationException("TODO");
+        return toList(notes.find(Filters.and(
+                        Filters.eq("accountId", accountId),
+                        tagFilter(tags, matchAll)))
+                .sort(Sorts.descending("createdAt")));
     }
 
     @Override
     public List<AccountNote> findByTags(List<String> tags, boolean matchAll) {
-        throw new UnsupportedOperationException("TODO");
+        return toList(notes.find(tagFilter(tags, matchAll))
+                .sort(Sorts.descending("createdAt")));
     }
 
     @Override
     public List<String> findDistinctTags() {
-        throw new UnsupportedOperationException("TODO");
+        List<String> result = new ArrayList<>();
+        notes.distinct("tags", String.class).into(result);
+        result.sort(null);
+        return result;
+    }
+
+    private Bson tagFilter(List<String> tags, boolean matchAll) {
+        return matchAll ? Filters.all("tags", tags) : Filters.in("tags", tags);
     }
 
     // ---- mapping between Java objects and Mongo documents ----
