@@ -16,9 +16,5 @@ public class Main {
         } catch (SQLException e) {
             System.out.println("Failed to connect. " + e.getMessage());
         }
-        String h = PasswordHasher.hash("secret123");
-        System.out.println(h);
-        System.out.println(PasswordHasher.matches("secret123", h));
-        System.out.println(PasswordHasher.matches("wrong", h));
     }
 }
