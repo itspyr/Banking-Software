@@ -24,6 +24,9 @@ public final class TagNormalizer {
                 .replaceAll("[^a-z0-9-]", "") // remove anything that isn't a letter, digit, or hyphen
                 .replaceAll("-{2,}", "-") // "--" or "---" -> "-"
                 .replaceAll("^-|-$", ""); // no hyphen at the start or end
+        if (!tag.isEmpty() && !Character.isLetter(tag.charAt(0))) {
+            throw new ValidationException("Tags must start with a letter: " + raw.trim());
+        }
         return tag;
     }
     public static List<String> normalize(List<String> rawTags) {
