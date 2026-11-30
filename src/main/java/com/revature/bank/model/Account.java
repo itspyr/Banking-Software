@@ -9,6 +9,7 @@ public class Account {
     private String accountType;
     private int customerId;
 
+    // full constructor, used when loading an EXISTING account
     public Account(int accountNumber, BigDecimal accountBalance, String status, String accountType, int customerId) {
         this.accountNumber = accountNumber;
         this.accountBalance = accountBalance;
@@ -16,7 +17,14 @@ public class Account {
         this.accountType = accountType;
         this.customerId = customerId;
     }
-    
+    // constructor used when a customer opens a new account
+    // (no account number yet, Postgres assigns it)
+    public Account(String accountType, int customerId) {
+        this.accountType = accountType;
+        this.customerId = customerId;
+        this.accountBalance = BigDecimal.ZERO;
+        this.status = "ACTIVE";
+    }
     public int getAccountNumber() {
         return accountNumber;
     }
