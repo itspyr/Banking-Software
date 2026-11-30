@@ -35,4 +35,9 @@ class TagNormalizerTest {
         assertEquals(List.of("wire-transfer", "customer-request", "identity-verified"),
                 TagNormalizer.parse("Wire Transfer, customer request,,identity-verified, wire transfer"));
     }
+    @Test
+    void rejectsTagThatDoesNotStartWithLetter() {
+        assertThrows(ValidationException.class, () -> TagNormalizer.parse("0"));
+        assertThrows(ValidationException.class, () -> TagNormalizer.parse("general, 123"));
+    }
 }
