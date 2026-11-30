@@ -5,6 +5,10 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoDatabase;
+
 
 public class ConnectionFactory {
 
@@ -29,5 +33,20 @@ public class ConnectionFactory {
     public static Connection getConnection() throws SQLException {
         // pulls user, url, and pass from props
         return DriverManager.getConnection(props.getProperty("db.url"), props.getProperty("db.user"), props.getProperty("db.password"));
+    }
+    private static MongoClient mongoClient;
+
+    public static MongoDatabase getMongoDatabase() {
+        if (mongoClient == null) {
+            mongoClient = MongoClients.create(props.getProperty("mongo.uri"));
+        }
+        return mongoClient.getDatabase(props.getProperty("mongo.database"));
+    }
+
+    public static void closeMongo() {
+        if (mongoClient != null) {
+            mongoClient.close();
+            mongoClient = null;
+        }
     }
 }
