@@ -3,8 +3,11 @@ package com.revature.bank;
 import com.mongodb.client.MongoDatabase;
 import com.revature.bank.config.ConnectionFactory;
 import com.revature.bank.dao.AccountNoteDao;
+import com.revature.bank.dao.ActivityLogDao;
 import com.revature.bank.dao.mongo.MongoAccountNoteDao;
+import com.revature.bank.dao.mongo.MongoActivityLogDao;
 import com.revature.bank.model.AccountNote;
+import com.revature.bank.model.ActivityLog;
 import com.revature.bank.util.PasswordHasher;
 
 import org.bson.Document;
@@ -20,5 +23,6 @@ public class Main {
         } catch (SQLException e) {
             System.out.println("Failed to connect. " + e.getMessage());
         }
+
     }
 }
