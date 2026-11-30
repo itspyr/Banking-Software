@@ -9,3 +9,7 @@ db.user=postgres
 # Your Postgres password
 db.password=CHANGE_ME
 
+# MongoDB
+mongo.uri=mongodb://localhost:27017
+mongo.database=banking_app
+

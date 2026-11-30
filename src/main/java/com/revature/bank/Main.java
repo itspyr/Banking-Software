@@ -1,9 +1,13 @@
 package com.revature.bank;
 
+import com.mongodb.client.MongoDatabase;
 import com.revature.bank.config.ConnectionFactory;
-import com.revature.bank.service.TagNormalizer;
+import com.revature.bank.dao.AccountNoteDao;
+import com.revature.bank.dao.mongo.MongoAccountNoteDao;
+import com.revature.bank.model.AccountNote;
 import com.revature.bank.util.PasswordHasher;
 
+import org.bson.Document;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
