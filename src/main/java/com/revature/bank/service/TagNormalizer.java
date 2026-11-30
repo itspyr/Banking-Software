@@ -5,6 +5,11 @@ import com.revature.bank.exception.ValidationException;
 import java.util.*;
 
 public final class TagNormalizer {
+    public static final List<String> SUGGESTED_TAGS = List.of(
+            "general", "suspicious-activity", "customer-request", "wire-transfer",
+            "identity-verified", "fraud-review", "account-frozen", "account-unfrozen",
+            "large-deposit", "large-withdrawal", "customer-contact", "address-change",
+            "complaint", "follow-up-required", "resolved");
 
     private TagNormalizer() {
         // only static helpers, so block "new TagNormalizer()"
