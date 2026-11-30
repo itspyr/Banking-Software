@@ -70,4 +70,47 @@ class NoteServiceTest {
                 () -> service.addNote(dana, 5, "Real text", " , ,", null));
         verifyNoInteractions(noteDao);
     }
+    @Test
+    void customerCannotViewNotes() {
+        assertThrows(UnauthorizedException.class, () -> service.getNotes(null, 5));
+        verifyNoInteractions(noteDao);
+    }
+
+    @Test
+    void searchOnOneAccountUsesNormalizedTags() {
+        service.searchByTags(dana, 5, "Fraud Review", true);
+        verify(noteDao).findByAccountIdAndTags(5, List.of("fraud-review"), true);
+    }
+
+    @Test
+    void searchAcrossAllAccountsWhenNoAccountGiven() {
+        service.searchByTags(dana, null, "suspicious activity, fraud review", false);
+        verify(noteDao).findByTags(List.of("suspicious-activity", "fraud-review"), false);
+    }
+
+    @Test
+    void tagSuggestionsMergeStarterAndExistingTags() {
+        when(noteDao.findDistinctTags()).thenReturn(List.of("vip-customer", "general"));
+
+        List<String> tags = service.getTagSuggestions(dana);
+
+        assertTrue(tags.contains("vip-customer"));      // existing, custom
+        assertTrue(tags.contains("fraud-review"));      // starter set
+        assertEquals(1, tags.stream().filter("general"::equals).count()); // no repeats
+    }
+
+    @Test
+    void openSuspiciousAccountsIgnoresResolvedOnes() {
+        // newest first, the way the DAO returns them
+        when(noteDao.findByTags(any(), eq(false))).thenReturn(List.of(
+                note(7, "resolved"),
+                note(5, "suspicious-activity"),
+                note(7, "suspicious-activity")));   // older; account 7 was resolved after this
+
+        assertEquals(List.of(5), service.getOpenSuspiciousAccounts(dana));
+    }
+
+    private AccountNote note(int accountId, String tag) {
+        return new AccountNote(accountId, 1, "text", List.of(tag), null);
+    }
 }
