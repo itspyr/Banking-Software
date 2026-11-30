@@ -22,6 +22,19 @@ public class InputReader {
             System.out.println("This can't be empty. Try again.");
         }
     }
+    public int readPositiveInt(String prompt) {
+        while (true) {
+            String line = readText(prompt);
+            try {
+                int value = Integer.parseInt(line);
+                if (value > 0) {
+                    return value;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+            System.out.println("Enter a whole number greater than 0.");
+        }
+    }
 
     // blank is allowed, returns null (for "skip this filter")
     public String readOptionalText(String prompt) {
