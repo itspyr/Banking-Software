@@ -1,7 +1,8 @@
 package com.revature.bank.config;
 
 import com.mongodb.client.MongoDatabase;
-import com.revature.bank.dao.jdbc.JdbcEmployeeDao;
+import com.revature.bank.dao.postgres.CustomerDaoPostgres;
+import com.revature.bank.dao.postgres.EmployeeDaoPostgres;
 import com.revature.bank.dao.mongo.MongoAccountNoteDao;
 import com.revature.bank.dao.mongo.MongoActivityLogDao;
 import com.revature.bank.service.ActivityLogService;
@@ -20,16 +21,16 @@ public class AppConfig {
         // DAOs
         MongoActivityLogDao logDao = new MongoActivityLogDao(mongo);
         MongoAccountNoteDao noteDao = new MongoAccountNoteDao(mongo);
-        JdbcEmployeeDao employeeDao = new JdbcEmployeeDao();
+        EmployeeDaoPostgres employeeDao = new EmployeeDaoPostgres();
 
         // services
         NoteService noteService = new NoteService(noteDao, logDao);
         ActivityLogService logService = new ActivityLogService(logDao);
-        AuthService authService = new AuthService(null, employeeDao); // TODO: JdbcCustomerDao
+        AuthService authService = new AuthService(new CustomerDaoPostgres(), employeeDao);
 
         // menus
         EmployeeMenu employeeMenu = new EmployeeMenu(
                 new NotesMenu(noteService, in), new ActivityLogMenu(logService, in), in);
-        return new MainMenu(authService, employeeMenu, in);
+        return new MainMenu(authService, new CustomerMenu(in), employeeMenu, in);
     }
 }
