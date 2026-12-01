@@ -1,4 +1,4 @@
-package com.revature.bank.dao.jdbc;
+package com.revature.bank.dao.postgres;
 
 import com.revature.bank.config.ConnectionFactory;
 import com.revature.bank.dao.EmployeeDao;
@@ -10,7 +10,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class JdbcEmployeeDao implements EmployeeDao {
+public class EmployeeDaoPostgres implements EmployeeDao {
 
     private static final String FIND_BY_EMAIL =
             "SELECT employee_id, first_name, last_name, email, password_hash " +
