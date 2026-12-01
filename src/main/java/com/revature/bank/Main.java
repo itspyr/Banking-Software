@@ -1,6 +1,7 @@
 package com.revature.bank;
 
 import com.mongodb.client.MongoDatabase;
+import com.revature.bank.config.AppConfig;
 import com.revature.bank.config.ConnectionFactory;
 import com.revature.bank.dao.AccountNoteDao;
 import com.revature.bank.dao.ActivityLogDao;
@@ -31,15 +32,10 @@ import java.util.Scanner;
 public class Main {
 
     public static void main(String[] args) {
-
-        try (Connection conn = ConnectionFactory.getConnection()) {
-            System.out.println("Connected!");
-        } catch (SQLException e) {
-            System.out.println("Failed to connect. " + e.getMessage());
+        try {
+            AppConfig.buildMainMenu().run();
+        } finally {
+            ConnectionFactory.closeMongo();
         }
-
-        EmployeeDao dao = new JdbcEmployeeDao();
-        System.out.println(dao.findByEmail("dana.reyes@bank.com"));
-        System.out.println(dao.findByEmail("nobody@bank.com"));
     }
 }
