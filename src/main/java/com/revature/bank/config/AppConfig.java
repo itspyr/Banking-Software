@@ -7,10 +7,7 @@ import com.revature.bank.dao.postgres.EmployeeDaoPostgres;
 import com.revature.bank.dao.postgres.TransactionDaoPostgres;
 import com.revature.bank.dao.mongo.MongoAccountNoteDao;
 import com.revature.bank.dao.mongo.MongoActivityLogDao;
-import com.revature.bank.service.AccountService;
-import com.revature.bank.service.ActivityLogService;
-import com.revature.bank.service.AuthService;
-import com.revature.bank.service.NoteService;
+import com.revature.bank.service.*;
 import com.revature.bank.ui.*;
 
 import java.util.Scanner;
@@ -27,13 +24,19 @@ public class AppConfig {
         EmployeeDaoPostgres employeeDao = new EmployeeDaoPostgres();
 
         // services
+        CustomerDaoPostgres customerDao = new CustomerDaoPostgres();
+        AccountDaoPostgres accountDao = new AccountDaoPostgres();
+        TransactionDaoPostgres transactionDao = new TransactionDaoPostgres();
+
         NoteService noteService = new NoteService(noteDao, logDao);
         ActivityLogService logService = new ActivityLogService(logDao);
-        AuthService authService = new AuthService(new CustomerDaoPostgres(), employeeDao);
-        AccountService accountService = new AccountService(new AccountDaoPostgres(), new TransactionDaoPostgres());
+        AuthService authService = new AuthService(customerDao, employeeDao);
+        AccountService accountService = new AccountService(accountDao, transactionDao);
+        EmployeeService employeeService = new EmployeeService(
+                customerDao, accountDao, transactionDao, noteService, logService);
 
         // menus
-        EmployeeMenu employeeMenu = new EmployeeMenu(
+        EmployeeMenu employeeMenu = new EmployeeMenu(employeeService, noteService,
                 new NotesMenu(noteService, in), new ActivityLogMenu(logService, in), in);
         return new MainMenu(authService, new CustomerMenu(accountService, in), employeeMenu, in);
     }
