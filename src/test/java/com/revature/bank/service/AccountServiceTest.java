@@ -62,10 +62,7 @@ class AccountServiceTest {
         Account result = service.deposit(OWNER, 10, new BigDecimal("25.50"));
 
         assertEquals(new BigDecimal("125.50"), result.getAccountBalance());
-        verify(accountDao).updateBalance(10, new BigDecimal("125.50"));
-        ArgumentCaptor<Transaction> tx = ArgumentCaptor.forClass(Transaction.class);
-        verify(transactionDao).saveTransaction(tx.capture());
-        assertEquals("DEPOSIT", tx.getValue().getType());
+        verify(accountDao).applyTransaction(10, "DEPOSIT", new BigDecimal("25.50"), new BigDecimal("125.50"));
     }
 
     @Test
@@ -83,7 +80,7 @@ class AccountServiceTest {
         ValidationException e = assertThrows(ValidationException.class,
                 () -> service.withdraw(OWNER, 10, new BigDecimal("50.01")));
         assertEquals("Insufficient funds.", e.getMessage());
-        verify(accountDao, never()).updateBalance(anyInt(), any());
+        verify(accountDao, never()).applyTransaction(anyInt(), any(), any(), any());
     }
 
     @Test
@@ -99,7 +96,7 @@ class AccountServiceTest {
         ValidationException e = assertThrows(ValidationException.class,
                 () -> service.withdraw(OWNER, 10, BigDecimal.TEN));
         assertTrue(e.getMessage().contains("frozen"));
-        verify(accountDao, never()).updateBalance(anyInt(), any());
+        verify(accountDao, never()).applyTransaction(anyInt(), any(), any(), any());
     }
 
     @Test
@@ -115,7 +112,7 @@ class AccountServiceTest {
         stub(acct(10, "500.00", "ACTIVE", OWNER));
         assertThrows(ValidationException.class, () -> service.withdraw(STRANGER, 10, BigDecimal.TEN));
         assertThrows(ValidationException.class, () -> service.getHistory(STRANGER, 10));
-        verify(accountDao, never()).updateBalance(anyInt(), any());
+        verify(accountDao, never()).applyTransaction(anyInt(), any(), any(), any());
         verifyNoInteractions(transactionDao);
     }
 
@@ -181,6 +178,20 @@ class AccountServiceTest {
         stub(acct(10, "0.01", "ACTIVE", OWNER));
         assertThrows(ValidationException.class, () -> service.closeAccount(OWNER, 10));
         verify(accountDao, never()).changeAccountStatus(anyInt(), any());
+    }
+
+    @Test
+    void cannotCloseFrozenAccount() {
+        stub(acct(10, "0.00", "FROZEN", OWNER));
+        assertThrows(ValidationException.class, () -> service.closeAccount(OWNER, 10));
+        verify(accountDao, never()).changeAccountStatus(anyInt(), any());
+    }
+
+    @Test
+    void withdrawRecordsWithdrawalType() {
+        stub(acct(10, "80.00", "ACTIVE", OWNER));
+        service.withdraw(OWNER, 10, new BigDecimal("30.00"));
+        verify(accountDao).applyTransaction(10, "WITHDRAWAL", new BigDecimal("30.00"), new BigDecimal("50.00"));
     }
 
     @Test

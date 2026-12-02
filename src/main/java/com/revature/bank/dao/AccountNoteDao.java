@@ -2,6 +2,7 @@ package com.revature.bank.dao;
 
 import com.revature.bank.model.AccountNote;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface AccountNoteDao {
@@ -20,4 +21,8 @@ public interface AccountNoteDao {
 
     // every tag used so far, for "existing tags" suggestions
     List<String> findDistinctTags();
+
+    // US-31: any argument can be null = "don't filter on this"; newest first
+    List<AccountNote> findByFilter(Integer accountId, Integer employeeId,
+                                   LocalDateTime from, LocalDateTime to);
 }

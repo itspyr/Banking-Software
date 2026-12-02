@@ -25,6 +25,7 @@ public class MongoAccountNoteDao implements AccountNoteDao {
         this.notes = db.getCollection("account_notes");
         notes.createIndex(Indexes.compoundIndex(Indexes.ascending("accountId"), Indexes.descending("createdAt")));
         notes.createIndex(Indexes.ascending("tags"));
+        notes.createIndex(Indexes.compoundIndex(Indexes.ascending("employeeId"), Indexes.descending("createdAt")));
     }
 
     @Override
@@ -60,6 +61,19 @@ public class MongoAccountNoteDao implements AccountNoteDao {
         notes.distinct("tags", String.class).into(result);
         result.sort(null);
         return result;
+    }
+
+    @Override
+    public List<AccountNote> findByFilter(Integer accountId, Integer employeeId,
+                                          LocalDateTime from, LocalDateTime to) {
+        List<Bson> filters = new ArrayList<>();
+        if (accountId != null) filters.add(Filters.eq("accountId", accountId));
+        if (employeeId != null) filters.add(Filters.eq("employeeId", employeeId));
+        if (from != null) filters.add(Filters.gte("createdAt", toDate(from)));
+        if (to != null) filters.add(Filters.lte("createdAt", toDate(to)));
+
+        Bson query = filters.isEmpty() ? new Document() : Filters.and(filters);
+        return toList(notes.find(query).sort(Sorts.descending("createdAt")));
     }
 
     private Bson tagFilter(List<String> tags, boolean matchAll) {
