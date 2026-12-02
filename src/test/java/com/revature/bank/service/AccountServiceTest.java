@@ -126,7 +126,7 @@ class AccountServiceTest {
         service.transfer(OWNER, 10, 20, new BigDecimal("40.00"));
 
         verify(accountDao).transfer(10, 20, new BigDecimal("40.00"),
-                new BigDecimal("60.00"), new BigDecimal("45.00"));
+                new BigDecimal("60.00"), new BigDecimal("45.00"), null);
     }
 
     @Test
@@ -141,7 +141,7 @@ class AccountServiceTest {
         when(accountDao.findByAccountNumber(99)).thenReturn(null);
         assertThrows(ValidationException.class,
                 () -> service.transfer(OWNER, 10, 99, BigDecimal.TEN));
-        verify(accountDao, never()).transfer(anyInt(), anyInt(), any(), any(), any());
+        verify(accountDao, never()).transfer(anyInt(), anyInt(), any(), any(), any(), any());
     }
 
     @Test
