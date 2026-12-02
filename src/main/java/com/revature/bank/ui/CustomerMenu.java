@@ -4,16 +4,20 @@ import com.revature.bank.model.Account;
 import com.revature.bank.model.Customer;
 import com.revature.bank.model.Transaction;
 import com.revature.bank.service.AccountService;
+import com.revature.bank.service.AuthService;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 public class CustomerMenu {
     private final AccountService accountService;
+    private final AuthService authService;
     private final InputReader in;
 
-    public CustomerMenu(AccountService accountService, InputReader in) {
+    public CustomerMenu(AccountService accountService, AuthService authService, InputReader in) {
         this.accountService = accountService;
+        this.authService = authService;
         this.in = in;
     }
 
@@ -30,8 +34,9 @@ public class CustomerMenu {
             System.out.println("6. Transaction history");
             System.out.println("7. Close an account");
             System.out.println("8. Transfer");
+            System.out.println("9. Update my profile");
             System.out.println("0. Log out");
-            int choice = in.readInt("Choose: ", 0, 8);
+            int choice = in.readInt("Choose: ", 0, 9);
             if (choice == 0) {
                 System.out.println("Logged out.");
                 return;
@@ -63,8 +68,12 @@ public class CustomerMenu {
                     }
                     case 6 -> {
                         int num = in.readPositiveInt("Account number: ");
-                        List<Transaction> list = accountService.getHistory(id, num);
-                        if (list.isEmpty()) System.out.println("No transactions yet.");
+                        System.out.println("Filters (leave blank to skip):");
+                        String type = in.readOptionalText("Type (DEPOSIT, WITHDRAWAL, TRANSFER): ");
+                        LocalDate from = in.readOptionalDate("From (YYYY-MM-DD): ");
+                        LocalDate to = in.readOptionalDate("To (YYYY-MM-DD): ");
+                        List<Transaction> list = accountService.getHistory(id, num, type, from, to);
+                        if (list.isEmpty()) System.out.println("No matching transactions.");
                         list.forEach(System.out::println);
                     }
                     case 7 -> {
@@ -80,6 +89,15 @@ public class CustomerMenu {
                         BigDecimal amt = in.readMoney("Amount: $");
                         Account a = accountService.transfer(id, from, to, amt);
                         System.out.println("Transferred $" + amt + ". New balance: $" + a.getAccountBalance());
+                    }
+                    case 9 -> {
+                        System.out.println("Leave blank to keep the current value.");
+                        authService.updateProfile(customer,
+                                in.readOptionalText("First name (" + customer.getFirstName() + "): "),
+                                in.readOptionalText("Last name (" + customer.getLastName() + "): "),
+                                in.readOptionalText("Email (" + customer.getEmail() + "): "),
+                                in.readOptionalText("Phone (" + customer.getPhone() + "): "));
+                        System.out.println("Profile updated: " + customer);
                     }
                 }
             } catch (RuntimeException e) {

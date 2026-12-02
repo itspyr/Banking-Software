@@ -38,6 +38,6 @@ public class AppConfig {
         // menus
         EmployeeMenu employeeMenu = new EmployeeMenu(employeeService, noteService,
                 new NotesMenu(noteService, in), new ActivityLogMenu(logService, in), in);
-        return new MainMenu(authService, new CustomerMenu(accountService, in), employeeMenu, in);
+        return new MainMenu(authService, new CustomerMenu(accountService, authService, in), employeeMenu, in);
     }
 }

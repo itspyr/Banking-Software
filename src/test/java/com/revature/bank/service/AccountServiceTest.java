@@ -13,6 +13,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -150,6 +153,25 @@ class AccountServiceTest {
         stub(acct(20, "0.00", "FROZEN", STRANGER));
         assertThrows(ValidationException.class,
                 () -> service.transfer(OWNER, 10, 20, BigDecimal.TEN));
+    }
+    @Test
+    void historyFilterByTypeMatchesPrefix() {
+        stub(acct(10, "100.00", "ACTIVE", OWNER));
+        when(transactionDao.getTransactions(10)).thenReturn(List.of(
+                tx("DEPOSIT"), tx("TRANSFER_OUT"), tx("TRANSFER_IN"), tx("WITHDRAWAL")));
+
+        assertEquals(2, service.getHistory(OWNER, 10, "transfer", null, null).size());
+    }
+
+    @Test
+    void historyRejectsBackwardsDates() {
+        LocalDate today = LocalDate.now();
+        assertThrows(ValidationException.class,
+                () -> service.getHistory(OWNER, 10, null, today, today.minusDays(1)));
+    }
+
+    private Transaction tx(String type) {
+        return new Transaction(1, 10, type, BigDecimal.ONE, BigDecimal.ONE, LocalDateTime.now(), null);
     }
 
     // ---------- close ----------

@@ -7,6 +7,7 @@ import com.revature.bank.model.Account;
 import com.revature.bank.model.Transaction;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 public class AccountService {
@@ -69,6 +70,19 @@ public class AccountService {
     public List<Transaction> getHistory(int customerId, int accountNumber) {
         getOwnedAccount(customerId, accountNumber);
         return transactionDao.getTransactions(accountNumber);
+    }
+    // US-17: filter by type and/or date range; null = don't filter on it
+    public List<Transaction> getHistory(int customerId, int accountNumber,
+                                        String type, LocalDate from, LocalDate to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ValidationException("Start date must be before end date.");
+        }
+        String t = (type == null || type.isBlank()) ? null : type.trim().toUpperCase();
+        return getHistory(customerId, accountNumber).stream()
+                .filter(tx -> t == null || tx.getType().startsWith(t))
+                .filter(tx -> from == null || !tx.getCreatedAt().toLocalDate().isBefore(from))
+                .filter(tx -> to == null || !tx.getCreatedAt().toLocalDate().isAfter(to))
+                .toList();
     }
 
     // US-09: close account (balance must be 0)
