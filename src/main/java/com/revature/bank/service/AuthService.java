@@ -75,4 +75,30 @@ public class AuthService {
         }
         return value.trim();
     }
+    public Customer updateProfile(Customer current, String firstName, String lastName,
+                                  String email, String phone) {
+        if (current == null) {
+            throw new UnauthorizedException("Please log in first.");
+        }
+        String first = firstName == null ? current.getFirstName() : required(firstName, "First name");
+        String last = lastName == null ? current.getLastName() : required(lastName, "Last name");
+        String newEmail = email == null ? current.getEmail() : cleanEmail(email);
+
+        String newPhone = current.getPhone();
+        if (phone != null) {
+            newPhone = phone.replaceAll("[^0-9]", "");
+            if (newPhone.length() != 10) {
+                throw new ValidationException("Phone must be 10 digits.");
+            }
+        }
+        if (!newEmail.equals(current.getEmail()) && customerDao.findByEmail(newEmail) != null) {
+            throw new ValidationException("An account with that email already exists.");
+        }
+
+        current.setFirstName(first);
+        current.setLastName(last);
+        current.setEmail(newEmail);
+        current.setPhone(newPhone);
+        return customerDao.update(current);
+    }
 }

@@ -1,6 +1,8 @@
 package com.revature.bank.ui;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
 public class InputReader {
@@ -9,6 +11,21 @@ public class InputReader {
 
     public InputReader(Scanner scanner) {
         this.scanner = scanner;
+    }
+
+    // blank = null; otherwise must be YYYY-MM-DD
+    public LocalDate readOptionalDate(String prompt) {
+        while (true) {
+            String text = readOptionalText(prompt);
+            if (text == null) {
+                return null;
+            }
+            try {
+                return LocalDate.parse(text);
+            } catch (DateTimeParseException e) {
+                System.out.println("Use the format YYYY-MM-DD, like 2026-12-01.");
+            }
+        }
     }
 
     // keeps asking until something non-blank is typed
