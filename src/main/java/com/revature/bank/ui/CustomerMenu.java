@@ -29,8 +29,9 @@ public class CustomerMenu {
             System.out.println("5. Withdraw");
             System.out.println("6. Transaction history");
             System.out.println("7. Close an account");
+            System.out.println("8. Transfer");
             System.out.println("0. Log out");
-            int choice = in.readInt("Choose: ", 0, 7);
+            int choice = in.readInt("Choose: ", 0, 8);
             if (choice == 0) {
                 System.out.println("Logged out.");
                 return;
@@ -72,6 +73,13 @@ public class CustomerMenu {
                             accountService.closeAccount(id, num);
                             System.out.println("Account closed.");
                         }
+                    }
+                    case 8 -> {
+                        int from = in.readPositiveInt("From account: ");
+                        int to = in.readPositiveInt("To account: ");
+                        BigDecimal amt = in.readMoney("Amount: $");
+                        Account a = accountService.transfer(id, from, to, amt);
+                        System.out.println("Transferred $" + amt + ". New balance: $" + a.getAccountBalance());
                     }
                 }
             } catch (RuntimeException e) {

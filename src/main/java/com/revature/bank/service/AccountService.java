@@ -80,6 +80,29 @@ public class AccountService {
         accountDao.changeAccountStatus(accountNumber, "CLOSED");
     }
 
+    // US-13/15: transfer between my accounts or to another account
+    public Account transfer(int customerId, int fromNumber, int toNumber, BigDecimal amount) {
+        checkAmount(amount);
+        if (fromNumber == toNumber) {
+            throw new ValidationException("Can't transfer to the same account.");
+        }
+        Account from = getOwnedAccount(customerId, fromNumber);
+        checkActive(from);
+        Account to = accountDao.findByAccountNumber(toNumber);
+        if (to == null) {
+            throw new ValidationException("Destination account not found.");
+        }
+        checkActive(to);
+        if (from.getAccountBalance().compareTo(amount) < 0) {
+            throw new ValidationException("Insufficient funds.");
+        }
+        BigDecimal fromNew = from.getAccountBalance().subtract(amount);
+        BigDecimal toNew = to.getAccountBalance().add(amount);
+        accountDao.transfer(fromNumber, toNumber, amount, fromNew, toNew);
+        from.setAccountBalance(fromNew);
+        return from;
+    }
+
     // ---- helpers: the rules ----
     private Account getOwnedAccount(int customerId, int accountNumber) {
         Account acc = accountDao.findByAccountNumber(accountNumber);

@@ -2,6 +2,7 @@ package com.revature.bank.dao.postgres;
 
 import com.revature.bank.config.ConnectionFactory;
 import com.revature.bank.dao.AccountDao;
+import com.revature.bank.exception.DataAccessException;
 import com.revature.bank.model.Account;
 
 import java.math.BigDecimal;
@@ -124,6 +125,46 @@ public class AccountDaoPostgres implements AccountDao {
             ps.executeUpdate();
         } catch (SQLException e) {
             System.out.println("Failed to update balance. " + e.getMessage());
+        }
+    }
+
+    // US-13/15: transfer between accounts (one JDBC transaction: all or nothing)
+    @Override
+    public void transfer(int fromAccount, int toAccount, BigDecimal amount,
+                         BigDecimal fromNewBalance, BigDecimal toNewBalance) {
+        String updateSql = "UPDATE accounts SET account_balance = ? WHERE account_number = ?";
+        String txSql = "INSERT INTO transactions (account_id, type, amount, balance_after) VALUES (?, ?, ?, ?)";
+        try (Connection conn = ConnectionFactory.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement up = conn.prepareStatement(updateSql);
+                 PreparedStatement tx = conn.prepareStatement(txSql)) {
+                up.setBigDecimal(1, fromNewBalance);
+                up.setInt(2, fromAccount);
+                up.executeUpdate();
+
+                up.setBigDecimal(1, toNewBalance);
+                up.setInt(2, toAccount);
+                up.executeUpdate();
+
+                tx.setInt(1, fromAccount);
+                tx.setString(2, "TRANSFER_OUT");
+                tx.setBigDecimal(3, amount);
+                tx.setBigDecimal(4, fromNewBalance);
+                tx.executeUpdate();
+
+                tx.setInt(1, toAccount);
+                tx.setString(2, "TRANSFER_IN");
+                tx.setBigDecimal(3, amount);
+                tx.setBigDecimal(4, toNewBalance);
+                tx.executeUpdate();
+
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new DataAccessException("Transfer failed. No money was moved.", e);
         }
     }
 }
