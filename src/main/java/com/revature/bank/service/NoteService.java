@@ -26,9 +26,7 @@ public class NoteService {
 
     public AccountNote addNote(Employee employee, int accountId, String text,
                                String tagsInput, Integer relatedTransactionId) {
-        if (employee == null) {
-            throw new UnauthorizedException("Only employees can add notes.");
-        }
+        requireEmployee(employee);
         if (text == null || text.isBlank()) {
             throw new ValidationException("Note text cannot be empty.");
         }
@@ -37,8 +35,12 @@ public class NoteService {
         AccountNote note = noteDao.create(new AccountNote(
                 accountId, employee.getEmployeeId(), text.trim(), tags, relatedTransactionId));
 
-        logDao.create(new ActivityLog(employee.getEmployeeId(), "CREATE_NOTE",
-                "ACCOUNT", accountId, "Tags: " + tags));
+        try {
+            logDao.create(new ActivityLog(employee.getEmployeeId(), "CREATE_NOTE",
+                    "ACCOUNT", accountId, "Tags: " + tags));
+        } catch (RuntimeException ignored) {
+            // note is saved; a missing log line shouldn't make the note look failed
+        }
         return note;
     }
     // US-30: all notes on an account, newest first

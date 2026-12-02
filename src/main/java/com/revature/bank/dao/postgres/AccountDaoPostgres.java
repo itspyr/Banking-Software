@@ -129,11 +129,13 @@ public class AccountDaoPostgres implements AccountDao {
     }
 
     // US-13/15: transfer between accounts (one JDBC transaction: all or nothing)
+    // US-13/15/22: transfer between accounts (one JDBC transaction: all or nothing)
     @Override
     public void transfer(int fromAccount, int toAccount, BigDecimal amount,
-                         BigDecimal fromNewBalance, BigDecimal toNewBalance) {
+                         BigDecimal fromNewBalance, BigDecimal toNewBalance, Integer employeeId) {
         String updateSql = "UPDATE accounts SET account_balance = ? WHERE account_number = ?";
-        String txSql = "INSERT INTO transactions (account_id, type, amount, balance_after) VALUES (?, ?, ?, ?)";
+        String txSql = "INSERT INTO transactions (account_id, type, amount, balance_after, initiated_by_employee_id) "
+                + "VALUES (?, ?, ?, ?, ?)";
         try (Connection conn = ConnectionFactory.getConnection()) {
             conn.setAutoCommit(false);
             try (PreparedStatement up = conn.prepareStatement(updateSql);
@@ -150,12 +152,14 @@ public class AccountDaoPostgres implements AccountDao {
                 tx.setString(2, "TRANSFER_OUT");
                 tx.setBigDecimal(3, amount);
                 tx.setBigDecimal(4, fromNewBalance);
+                tx.setObject(5, employeeId, java.sql.Types.INTEGER);
                 tx.executeUpdate();
 
                 tx.setInt(1, toAccount);
                 tx.setString(2, "TRANSFER_IN");
                 tx.setBigDecimal(3, amount);
                 tx.setBigDecimal(4, toNewBalance);
+                tx.setObject(5, employeeId, java.sql.Types.INTEGER);
                 tx.executeUpdate();
 
                 conn.commit();

@@ -98,7 +98,7 @@ public class AccountService {
         }
         BigDecimal fromNew = from.getAccountBalance().subtract(amount);
         BigDecimal toNew = to.getAccountBalance().add(amount);
-        accountDao.transfer(fromNumber, toNumber, amount, fromNew, toNew);
+        accountDao.transfer(fromNumber, toNumber, amount, fromNew, toNew, null);
         from.setAccountBalance(fromNew);
         return from;
     }
