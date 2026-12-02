@@ -1,9 +1,11 @@
 package com.revature.bank.service;
 
+import com.revature.bank.dao.AccountDao;
 import com.revature.bank.dao.AccountNoteDao;
 import com.revature.bank.dao.ActivityLogDao;
 import com.revature.bank.exception.UnauthorizedException;
 import com.revature.bank.exception.ValidationException;
+import com.revature.bank.model.Account;
 import com.revature.bank.model.AccountNote;
 import com.revature.bank.model.ActivityLog;
 import com.revature.bank.model.Employee;
@@ -14,6 +16,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,17 +28,20 @@ class NoteServiceTest {
 
     @Mock AccountNoteDao noteDao;
     @Mock ActivityLogDao logDao;
+    @Mock AccountDao accountDao;
 
     NoteService service;
     Employee dana = new Employee(1, "Dana", "Reyes", "dana.reyes@bank.com", "hash");
 
     @BeforeEach
     void setUp() {
-        service = new NoteService(noteDao, logDao);
+        service = new NoteService(noteDao, logDao, accountDao);
     }
 
     @Test
     void addNoteSavesNormalizedTagsAndLogsIt() {
+        when(accountDao.findByAccountNumber(5))
+                .thenReturn(new Account(5, BigDecimal.ZERO, "ACTIVE", "CHECKING", 1));
         when(noteDao.create(any())).thenAnswer(inv -> inv.getArgument(0));
 
         AccountNote note = service.addNote(dana, 5, "  Customer asked for a wire  ",
@@ -51,10 +57,18 @@ class NoteServiceTest {
     }
 
     @Test
+    void cannotAddNoteToMissingAccount() {
+        when(accountDao.findByAccountNumber(99)).thenReturn(null);
+        assertThrows(ValidationException.class,
+                () -> service.addNote(dana, 99, "text", "general", null));
+        verifyNoInteractions(noteDao);
+    }
+
+    @Test
     void nonEmployeeCannotAddNote() {
         assertThrows(UnauthorizedException.class,
                 () -> service.addNote(null, 5, "hi", "general", null));
-        verifyNoInteractions(noteDao, logDao);
+        verifyNoInteractions(noteDao, logDao, accountDao);
     }
 
     @Test
@@ -70,6 +84,7 @@ class NoteServiceTest {
                 () -> service.addNote(dana, 5, "Real text", " , ,", null));
         verifyNoInteractions(noteDao);
     }
+
     @Test
     void customerCannotViewNotes() {
         assertThrows(UnauthorizedException.class, () -> service.getNotes(null, 5));
@@ -94,18 +109,17 @@ class NoteServiceTest {
 
         List<String> tags = service.getTagSuggestions(dana);
 
-        assertTrue(tags.contains("vip-customer"));      // existing, custom
-        assertTrue(tags.contains("fraud-review"));      // starter set
-        assertEquals(1, tags.stream().filter("general"::equals).count()); // no repeats
+        assertTrue(tags.contains("vip-customer"));
+        assertTrue(tags.contains("fraud-review"));
+        assertEquals(1, tags.stream().filter("general"::equals).count());
     }
 
     @Test
     void openSuspiciousAccountsIgnoresResolvedOnes() {
-        // newest first, the way the DAO returns them
         when(noteDao.findByTags(any(), eq(false))).thenReturn(List.of(
                 note(7, "resolved"),
                 note(5, "suspicious-activity"),
-                note(7, "suspicious-activity")));   // older; account 7 was resolved after this
+                note(7, "suspicious-activity")));
 
         assertEquals(List.of(5), service.getOpenSuspiciousAccounts(dana));
     }

@@ -1,5 +1,6 @@
 package com.revature.bank.service;
 
+import com.revature.bank.dao.AccountDao;
 import com.revature.bank.dao.AccountNoteDao;
 import com.revature.bank.dao.ActivityLogDao;
 import com.revature.bank.exception.UnauthorizedException;
@@ -18,10 +19,12 @@ public class NoteService {
 
     private final AccountNoteDao noteDao;
     private final ActivityLogDao logDao;
+    private final AccountDao accountDao;
 
-    public NoteService(AccountNoteDao noteDao, ActivityLogDao logDao) {
+    public NoteService(AccountNoteDao noteDao, ActivityLogDao logDao, AccountDao accountDao) {
         this.noteDao = noteDao;
         this.logDao = logDao;
+        this.accountDao = accountDao;
     }
 
     public AccountNote addNote(Employee employee, int accountId, String text,
@@ -31,6 +34,9 @@ public class NoteService {
             throw new ValidationException("Note text cannot be empty.");
         }
         List<String> tags = TagNormalizer.parse(tagsInput);
+        if (accountDao.findByAccountNumber(accountId) == null) {
+            throw new ValidationException("Account #" + accountId + " not found.");
+        }
 
         AccountNote note = noteDao.create(new AccountNote(
                 accountId, employee.getEmployeeId(), text.trim(), tags, relatedTransactionId));
@@ -43,6 +49,7 @@ public class NoteService {
         }
         return note;
     }
+
     // US-30: all notes on an account, newest first
     public List<AccountNote> getNotes(Employee employee, int accountId) {
         requireEmployee(employee);
@@ -83,10 +90,10 @@ public class NoteService {
         }
         return open;
     }
+
     private void requireEmployee(Employee employee) {
         if (employee == null) {
             throw new UnauthorizedException("Only employees can access notes.");
         }
     }
-
 }
