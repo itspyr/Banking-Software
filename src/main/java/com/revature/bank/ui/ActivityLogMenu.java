@@ -45,12 +45,11 @@ public class ActivityLogMenu {
 
     private void filter(Employee employee) {
         System.out.println("Leave any field blank to skip it.");
-        String emp = in.readOptionalText("Employee ID: ");
+        Integer employeeId = in.readOptionalPositiveInt("Employee ID: ");
         String action = in.readOptionalText("Action (e.g. CREATE_NOTE, WIRE_TRANSFER): ");
         LocalDateTime from = readDate("From date (YYYY-MM-DD): ", false);
         LocalDateTime to = readDate("To date (YYYY-MM-DD): ", true);
 
-        Integer employeeId = emp == null ? null : Integer.valueOf(emp);
         print(logService.filterLogs(employee, employeeId, action, from, to));
     }
 

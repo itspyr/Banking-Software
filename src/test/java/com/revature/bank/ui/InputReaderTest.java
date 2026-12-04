@@ -33,4 +33,10 @@ class InputReaderTest {
     void optionalTextReturnsNullWhenBlank() {
         assertNull(reader("\n").readOptionalText("> "));
     }
+
+    @Test
+    void optionalPositiveIntRePromptsThenAcceptsBlankOrNumber() {
+        assertEquals(7, reader("abc\n-2\n7\n").readOptionalPositiveInt("> "));
+        assertNull(reader("\n").readOptionalPositiveInt("> "));
+    }
 }

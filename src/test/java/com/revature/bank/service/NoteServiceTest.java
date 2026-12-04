@@ -17,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -122,6 +123,29 @@ class NoteServiceTest {
                 note(7, "suspicious-activity")));
 
         assertEquals(List.of(5), service.getOpenSuspiciousAccounts(dana));
+    }
+
+    @Test
+    void filterPassesAuthorAndDatesToDao() {
+        LocalDateTime from = LocalDateTime.of(2026, 12, 1, 0, 0);
+        LocalDateTime to = LocalDateTime.of(2026, 12, 2, 23, 59, 59);
+        service.filterNotes(dana, 5, 2, from, to);
+        verify(noteDao).findByFilter(5, 2, from, to);
+    }
+
+    @Test
+    void filterRejectsBackwardsDates() {
+        LocalDateTime now = LocalDateTime.now();
+        assertThrows(ValidationException.class,
+                () -> service.filterNotes(dana, null, null, now, now.minusDays(1)));
+        verifyNoInteractions(noteDao);
+    }
+
+    @Test
+    void customerCannotFilterNotes() {
+        assertThrows(UnauthorizedException.class,
+                () -> service.filterNotes(null, null, null, null, null));
+        verifyNoInteractions(noteDao);
     }
 
     private AccountNote note(int accountId, String tag) {

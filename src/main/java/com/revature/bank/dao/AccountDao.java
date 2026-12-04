@@ -11,6 +11,11 @@ public interface AccountDao {
     BigDecimal findAccountBalance(int accountNumber);
     Account findByAccountNumber(int accountNumber);
     void changeAccountStatus(int accountNumber, String status);
-    void updateBalance(int accountNumber, BigDecimal newBalance);
-    void transfer(int fromAccount, int toAccount, BigDecimal amount, BigDecimal fromNewBalance, BigDecimal toNewBalance, Integer employeeId);
+
+    // deposit or withdrawal: new balance + transaction row in ONE database transaction
+    void applyTransaction(int accountNumber, String type, BigDecimal amount, BigDecimal newBalance);
+
+    // transfer: both balances + both transaction rows in ONE database transaction
+    void transfer(int fromAccount, int toAccount, BigDecimal amount,
+                  BigDecimal fromNewBalance, BigDecimal toNewBalance, Integer employeeId);
 }

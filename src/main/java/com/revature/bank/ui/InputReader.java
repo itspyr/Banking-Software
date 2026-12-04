@@ -53,6 +53,24 @@ public class InputReader {
         }
     }
 
+    // blank = null; otherwise a whole number greater than 0 (for optional IDs)
+    public Integer readOptionalPositiveInt(String prompt) {
+        while (true) {
+            String line = readOptionalText(prompt);
+            if (line == null) {
+                return null;
+            }
+            try {
+                int value = Integer.parseInt(line);
+                if (value > 0) {
+                    return value;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+            System.out.println("Enter a whole number greater than 0, or leave it blank.");
+        }
+    }
+
     // blank is allowed, returns null (for "skip this filter")
     public String readOptionalText(String prompt) {
         System.out.print(prompt);

@@ -9,6 +9,7 @@ import com.revature.bank.model.AccountNote;
 import com.revature.bank.model.ActivityLog;
 import com.revature.bank.model.Employee;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -64,6 +65,16 @@ public class NoteService {
         return accountId == null
                 ? noteDao.findByTags(tags, matchAll)
                 : noteDao.findByAccountIdAndTags(accountId, tags, matchAll);
+    }
+
+    // US-31: filter by author and/or date range (accountId null = all accounts)
+    public List<AccountNote> filterNotes(Employee employee, Integer accountId, Integer authorId,
+                                         LocalDateTime from, LocalDateTime to) {
+        requireEmployee(employee);
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ValidationException("Start date must be before end date.");
+        }
+        return noteDao.findByFilter(accountId, authorId, from, to);
     }
 
     // US-35: suggested tags + tags already in use, sorted, no repeats

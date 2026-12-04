@@ -45,8 +45,7 @@ public class AccountService {
         Account acc = getOwnedAccount(customerId, accountNumber);
         checkActive(acc);
         BigDecimal newBalance = acc.getAccountBalance().add(amount);
-        accountDao.updateBalance(accountNumber, newBalance);
-        transactionDao.saveTransaction(new Transaction(accountNumber, "DEPOSIT", amount, newBalance));
+        accountDao.applyTransaction(accountNumber, "DEPOSIT", amount, newBalance);
         acc.setAccountBalance(newBalance);
         return acc;
     }
@@ -60,8 +59,7 @@ public class AccountService {
             throw new ValidationException("Insufficient funds.");
         }
         BigDecimal newBalance = acc.getAccountBalance().subtract(amount);
-        accountDao.updateBalance(accountNumber, newBalance);
-        transactionDao.saveTransaction(new Transaction(accountNumber, "WITHDRAWAL", amount, newBalance));
+        accountDao.applyTransaction(accountNumber, "WITHDRAWAL", amount, newBalance);
         acc.setAccountBalance(newBalance);
         return acc;
     }
@@ -88,6 +86,7 @@ public class AccountService {
     // US-09: close account (balance must be 0)
     public void closeAccount(int customerId, int accountNumber) {
         Account acc = getOwnedAccount(customerId, accountNumber);
+        checkActive(acc);   // frozen = under review, can't be closed; closed = already closed
         if (acc.getAccountBalance().compareTo(BigDecimal.ZERO) != 0) {
             throw new ValidationException("Withdraw the balance before closing.");
         }
